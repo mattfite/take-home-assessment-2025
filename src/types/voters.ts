@@ -9,3 +9,9 @@ export interface VoterRegistration {
   OnlineRegistrationLink: string;
   Description: string;
 }
+
+export interface VoterRegistrationResponse {
+  success: boolean;
+  data: VoterRegistration[];
+  error?: string;
+}

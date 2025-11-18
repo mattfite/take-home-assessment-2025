@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from "react";
-import { VoterRegistration } from "src/types/voters";
-import { MultiSelectStates } from "src/components/MultiSelectStates";
-import { PaginationControls } from "src/components/PaginationControls";
+import { VoterRegistrationResponse } from "@/types/voters";
+import { MultiSelectStates } from "@/components/MultiSelectStates";
+import { PaginationControls } from "@/components/PaginationControls"
 import {
   desktopOnly,
   mobileCard,
@@ -13,7 +13,7 @@ import {
 } from "../../styled-system/recipes";
 
 type TableClientProps = {
-  data: VoterRegistration[];
+  data: VoterRegistrationResponse;
 };
 
 const SORTABLE_FIELDS = [
@@ -41,6 +41,9 @@ export default function TableClient({ data }: TableClientProps) {
   const [selectedStates, setSelectedStates] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const isSuccess = data?.success ?? false;
+  const registrations = data?.data ?? [];
+  const errorMessage = data?.error;
 
   const handlePageSizeChange = (size: number) => {
     setPageSize(size);
@@ -57,15 +60,23 @@ export default function TableClient({ data }: TableClientProps) {
     );
   };
 
-  if (!data || data.length === 0) {
+  if (!isSuccess) {
+    return (
+      <p>{errorMessage ?? "Failed to load voter registration data. Please try again later."}</p>
+    );
+  }
+
+  if (registrations.length === 0) {
     return <p>No voter registration data available.</p>;
   }
 
   const availableStates = useMemo(() => {
-    return Array.from(new Set(data.map((registration) => registration.State))).sort(
+    return Array.from(
+      new Set(registrations.map((registration) => registration.State)),
+    ).sort(
       (a, b) => a.localeCompare(b),
     );
-  }, [data]);
+  }, [registrations]);
 
   useEffect(() => {
     setSelectedStates(availableStates);
@@ -83,8 +94,10 @@ export default function TableClient({ data }: TableClientProps) {
 
   const filteredData = useMemo(() => {
     const allowedStates = new Set(validSelectedStates);
-    return data.filter((registration) => allowedStates.has(registration.State));
-  }, [data, validSelectedStates]);
+    return registrations.filter((registration) =>
+      allowedStates.has(registration.State),
+    );
+  }, [registrations, validSelectedStates]);
 
   const sortedData = useMemo(() => {
     const sorted = [...filteredData];

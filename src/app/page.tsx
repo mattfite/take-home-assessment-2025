@@ -1,5 +1,5 @@
 import TableClient from "src/components/TableClient";
-import { VoterRegistration } from "src/types/voters";
+import { VoterRegistrationResponse } from "src/types/voters";
 import { pageLayout, pageTitle } from "../../styled-system/recipes";
 
 const DEFAULT_API_URL = "http://localhost:3000/api/sample_api";
@@ -10,14 +10,14 @@ const apiUrl = (() => {
   return envValue.replace(/^['"]|['"]$/g, "");
 })();
 
-async function fetchVoterRegistrations(): Promise<VoterRegistration[]> {
+async function fetchVoterRegistrations(): Promise<VoterRegistrationResponse> {
   const response = await fetch(apiUrl, { cache: "no-store" });
 
   if (!response.ok) {
     throw new Error("Failed to load voter registration data");
   }
 
-  return (await response.json()) as VoterRegistration[];
+  return (await response.json()) as VoterRegistrationResponse;
 }
 
 export default async function Page() {
