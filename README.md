@@ -49,6 +49,13 @@ If you have any questions, please reply to the invitation email you were sent fo
 ### Installation
 
 1. pull down the repo.
-2. `npm install --no-save`
-3. `npm run db:create-db`
-4. `npm run dev`
+2. create a .env with your local values if you like
+   - DB_URL="postgres://mattfite@localhost:5432/state_registration_deadlines"
+   - LOCAL_API = 'http://localhost:3000/api/sample_api'
+   - PG_USER=matt
+   - PG_PASS=password
+3. `npm install --no-save`
+4. `npm run db:create-db` (alternatively use dotenvx to use your .env)
+   - npx dotenvx run -- node scripts/create-db.cjs
+   - (or npx dotenvx run -- node scripts/drop-db.cjs to drop and do it again)
+5. `npm run dev`

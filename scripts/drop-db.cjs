@@ -1,8 +1,11 @@
 const { Client } = require("pg");
 
+const pgUser = process.env.PG_USER ?? "postgres"
+const pgPass = process.env.PG_PASS ?? "test"
+
 // Update these values with your PostgreSQL credentials
-const user = "mattfite";
-const password = "";
+const user = pgUser;
+const password = pgPass;
 const host = "localhost";
 const port = 5432;
 const databaseToDrop = "state_registration_deadlines";
