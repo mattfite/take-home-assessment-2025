@@ -1,4 +1,9 @@
+// src/app/layout.tsx
+
+import "../../index.css";
 import React from "react";
+import { Provider } from "@/components/ui/provider"
+import { pageLayout } from "../../styled-system/recipes";
 
 export default function RootLayout({
   children,
@@ -6,8 +11,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html suppressHydrationWarning lang="en" data-theme="light">
+      <body>
+        <Provider>
+          <div className={pageLayout()}>
+            {children}
+          </div>
+        </Provider>
+      </body>
     </html>
   );
 }

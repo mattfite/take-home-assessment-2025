@@ -4,8 +4,8 @@ const csv = require("csv-parser");
 const { Sequelize, DataTypes } = require("sequelize");
 
 // Update these values with your PostgreSQL credentials
-const user = "postgres";
-const password = "test";
+const user = "mattfite";
+const password = "";
 const host = "localhost";
 const port = 5432;
 const newDatabase = "state_registration_deadlines";
