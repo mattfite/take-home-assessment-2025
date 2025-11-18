@@ -2,22 +2,35 @@ import TableClient from "src/components/TableClient";
 import { VoterRegistrationResponse } from "src/types/voters";
 import { pageLayout, pageTitle } from "../../styled-system/recipes";
 
-const DEFAULT_API_URL = "http://localhost:3000/api/sample_api";
+const DEFAULT_API_URL = "/api/sample_api";
 
-const apiUrl = (() => {
+const resolveApiUrl = () => {
   const envValue = process.env.LOCAL_API?.trim();
   if (!envValue) return DEFAULT_API_URL;
   return envValue.replace(/^['"]|['"]$/g, "");
-})();
+};
 
-async function fetchVoterRegistrations(): Promise<VoterRegistrationResponse> {
-  const response = await fetch(apiUrl, { cache: "no-store" });
+export async function fetchVoterRegistrations(): Promise<VoterRegistrationResponse> {
+  const apiUrl = resolveApiUrl();
+  try {
+    const response = await fetch(apiUrl, { cache: "no-store" });
+    const payload = (await response
+      .json()
+      .catch(() => null)) as VoterRegistrationResponse | null;
 
-  if (!response.ok) {
+    if (payload) {
+      return payload;
+    }
+
+    return {
+      success: false,
+      data: [],
+      error: "Unable to parse server response",
+    };
+  } catch (error) {
+    console.error("Failed to load voter registration data", error);
     throw new Error("Failed to load voter registration data");
   }
-
-  return (await response.json()) as VoterRegistrationResponse;
 }
 
 export default async function Page() {

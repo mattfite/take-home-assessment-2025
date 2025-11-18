@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState } from "react";
+import { createListCollection } from "@chakra-ui/react";
 import { VoterRegistrationResponse } from "@/types/voters";
 import { MultiSelectStates } from "@/components/MultiSelectStates";
-import { PaginationControls } from "@/components/PaginationControls"
+import { PaginationControls } from "@/components/PaginationControls";
+import { MobileSortSelect } from "@/components/MobileSortSelect";
 import {
   desktopOnly,
   mobileCard,
@@ -14,6 +16,7 @@ import {
 
 type TableClientProps = {
   data: VoterRegistrationResponse;
+  initialPageSize?: number;
 };
 
 const SORTABLE_FIELDS = [
@@ -23,6 +26,13 @@ const SORTABLE_FIELDS = [
   "DeadlineOnline",
 ] as const;
 type SortField = (typeof SORTABLE_FIELDS)[number];
+
+const SORT_LABELS: Record<SortField, string> = {
+  State: "State",
+  DeadlineInPerson: "Deadline (In Person)",
+  DeadlineByMail: "Deadline (By Mail)",
+  DeadlineOnline: "Deadline (Online)",
+};
 
 const SORT_DIRECTIONS = ["asc", "desc"] as const;
 type SortDirection = (typeof SORT_DIRECTIONS)[number];
@@ -35,12 +45,12 @@ const isSortDirection = (value: string): value is SortDirection => {
   return SORT_DIRECTIONS.includes(value as SortDirection);
 };
 
-export default function TableClient({ data }: TableClientProps) {
+export default function TableClient({ data, initialPageSize }: TableClientProps) {
   const [sortField, setSortField] = useState<string>("State");
   const [sortDirection, setSortDirection] = useState<string>("asc");
   const [selectedStates, setSelectedStates] = useState<string[]>([]);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(initialPageSize ?? 10);
   const isSuccess = data?.success ?? false;
   const registrations = data?.data ?? [];
   const errorMessage = data?.error;
@@ -69,6 +79,15 @@ export default function TableClient({ data }: TableClientProps) {
   if (registrations.length === 0) {
     return <p>No voter registration data available.</p>;
   }
+
+  const sortOptions = useMemo(() => {
+    return createListCollection({
+      items: SORTABLE_FIELDS.map((field) => ({
+        label: SORT_LABELS[field],
+        value: field,
+      })),
+    });
+  }, []);
 
   const availableStates = useMemo(() => {
     return Array.from(
@@ -232,6 +251,11 @@ export default function TableClient({ data }: TableClientProps) {
         </table>
       </div>
       <div className={mobileOnly()}>
+        <MobileSortSelect
+          sortOptions={sortOptions}
+          value={safeField}
+          onChange={(next) => handleSort(next as SortField)}
+        />
         <div className={mobileCardList()}>
           {paginated.map((registration) => (
             <div key={registration.State} className={mobileCard()}>

@@ -22,7 +22,7 @@ export const states = [
 "Colorado",
 "Connecticut",
 "Delaware",
-"District",
+"District of Columbia",
 "Florida",
 "Georgia",
 "Hawaii",
